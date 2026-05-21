@@ -1,0 +1,198 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>微信智能回复系统 — 工作流程图</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f8fafc;
+    --fg: #172033;
+    --muted: #5b6475;
+    --line: #64748b;
+    --neutral: #e2e8f0;
+    --input: #bfdbfe;
+    --process: #c7d2fe;
+    --storage: #99f6e4;
+    --external: #fde68a;
+    --risk: #fecaca;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --fg: #e5e7eb;
+      --muted: #a3adbd;
+      --line: #94a3b8;
+      --neutral: #334155;
+      --input: #1d4ed8;
+      --process: #4338ca;
+      --storage: #0f766e;
+      --external: #92400e;
+      --risk: #991b1b;
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main {
+    max-width: 960px;
+    margin: 32px auto;
+    padding: 0 20px;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .label { font-size: 14px; font-weight: 600; fill: var(--fg); }
+  .small { font-size: 12px; fill: var(--muted); }
+  .mono { font-size: 11px; fill: var(--muted); }
+  .node { stroke: var(--line); stroke-width: 1.2; }
+  .neutral { fill: var(--neutral); }
+  .input { fill: var(--input); }
+  .process { fill: var(--process); }
+  .storage { fill: var(--storage); }
+  .external { fill: var(--external); }
+  .risk { fill: var(--risk); }
+  .edge { stroke: var(--line); stroke-width: 1.5; fill: none; }
+  .edgethin { stroke: var(--line); stroke-width: 1; fill: none; stroke-dasharray: 5 3; }
+  .zone { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 6 5; opacity: 0.8; rx: 6; }
+</style>
+<main>
+<svg viewBox="0 0 920 1150" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- Title -->
+  <text x="460" y="32" text-anchor="middle" class="title">微信智能回复系统 — 工作流程图</text>
+  <text x="460" y="52" text-anchor="middle" class="small">AI 驱动 · 手动检查 · 思考后回复</text>
+
+  <!-- Legend -->
+  <rect x="30" y="70" width="12" height="12" class="input" stroke="var(--line)" stroke-width="1" />
+  <text x="46" y="80" class="small">触发</text>
+  <rect x="100" y="70" width="12" height="12" class="process" stroke="var(--line)" stroke-width="1" />
+  <text x="116" y="80" class="small">处理</text>
+  <rect x="180" y="70" width="12" height="12" class="storage" stroke="var(--line)" stroke-width="1" />
+  <text x="196" y="80" class="small">数据</text>
+  <rect x="260" y="70" width="12" height="12" class="external" stroke="var(--line)" stroke-width="1" />
+  <text x="276" y="80" class="small">微信交互</text>
+  <rect x="360" y="70" width="12" height="12" class="risk" stroke="var(--line)" stroke-width="1" />
+  <text x="376" y="80" class="small">AI 思考决策</text>
+
+  <!-- ============ MAIN FLOW ============ -->
+
+  <!-- 1. Trigger -->
+  <rect x="330" y="110" width="260" height="40" rx="20" class="node input" />
+  <text x="460" y="135" text-anchor="middle" class="label">用户触发 / 主动检查</text>
+  <path d="M 460 150 L 460 168" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- 2. Check messages -->
+  <rect x="290" y="170" width="340" height="44" rx="6" class="node process" />
+  <text x="460" y="190" text-anchor="middle" class="label">check_new_messages.js</text>
+  <text x="460" y="205" text-anchor="middle" class="small">读取 MMDigest · 对比缓存 · 过滤自己发的</text>
+  <path d="M 460 214 L 460 232" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- 3. Decision -->
+  <polygon points="460,235 530,260 460,285 390,260" class="node risk" />
+  <text x="460" y="257" text-anchor="middle" class="label">有新消息？</text>
+  <text x="460" y="272" text-anchor="middle" class="small">且不是自己发的</text>
+
+  <!-- No -->
+  <path d="M 530 260 L 620 260 L 620 300 L 640 300" stroke="var(--edgethin)" marker-end="url(#arrow)" />
+  <text x="628" y="253" class="small">无 → 等下次</text>
+
+  <!-- Yes -->
+  <path d="M 390 260 L 240 260 L 240 300 L 270 300" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+  <text x="240" y="253" class="small">有 ↓</text>
+
+  <!-- 4. Display messages (multiple conversations) -->
+  <rect x="130" y="305" width="380" height="60" rx="6" class="node external" />
+  <text x="320" y="323" text-anchor="middle" class="label">显示消息列表（多个对话）</text>
+  <text x="320" y="340" text-anchor="middle" class="small">💬 [黄凯伦] 笑死</text>
+  <text x="320" y="356" text-anchor="middle" class="small">👥 [院士候选群] 李冠颉（北方工业）: 🤔它怎么查到上海去了</text>
+  <path d="M 320 349 L 320 368" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- 5. AI thinks -->
+  <rect x="150" y="370" width="340" height="50" rx="6" class="node risk" />
+  <text x="320" y="390" text-anchor="middle" class="label">🤖 我（AI）思考</text>
+  <text x="320" y="406" text-anchor="middle" class="small">理解上下文 · 判断是否回复 · 构思内容</text>
+  <path d="M 320 420 L 320 438" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- 6. Decide to reply -->
+  <polygon points="320,440 380,465 320,490 260,465" class="node risk" />
+  <text x="320" y="462" text-anchor="middle" class="label">需要回复？</text>
+
+  <!-- No reply -->
+  <path d="M 260 465 L 140 465 L 140 500 L 170 500" stroke="var(--edgethin)" marker-end="url(#arrow)" />
+  <text x="130" y="458" class="small">不用回 → 跳过</text>
+
+  <!-- Yes reply -->
+  <path d="M 380 465 L 460 465 L 460 500" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- ============ SEND FLOW ============ -->
+
+  <!-- Send zone -->
+  <rect x="150" y="505" width="620" height="420" rx="8" class="zone" />
+  <text x="166" y="525" class="small" fill="var(--muted)">smart_send.js 发送流程</text>
+
+  <!-- 7. Pause monitor -->
+  <rect x="220" y="540" width="260" height="36" rx="6" class="node process" />
+  <text x="350" y="562" text-anchor="middle" class="label">🔒 暂停监控（如运行中）</text>
+  <path d="M 350 576 L 350 595" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- 8. Search -->
+  <rect x="220" y="598" width="260" height="36" rx="6" class="node external" />
+  <text x="350" y="620" text-anchor="middle" class="label">搜索框输入联系人名</text>
+  <path d="M 350 634 L 350 653" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- 9. Navigate -->
+  <rect x="200" y="656" width="300" height="44" rx="6" class="node external" />
+  <text x="350" y="674" text-anchor="middle" class="label">Angular itemClick(UserName)</text>
+  <text x="350" y="690" text-anchor="middle" class="small">scope 匹配名称 → $apply → itemClick</text>
+  <path d="M 350 700 L 350 718" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- 10. Verify title -->
+  <rect x="220" y="720" width="260" height="36" rx="6" class="node process" />
+  <text x="350" y="742" text-anchor="middle" class="label">验证标题 .title_name ✅</text>
+  <path d="M 350 756 L 350 775" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- 11. Type + Send -->
+  <rect x="210" y="778" width="280" height="44" rx="6" class="node external" />
+  <text x="350" y="796" text-anchor="middle" class="label">输入消息 → Enter 发送</text>
+  <text x="350" y="812" text-anchor="middle" class="small">editAreaKeydown({keyCode:13})</text>
+  <path d="M 350 822 L 350 841" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- 12. Update cache + Restore -->
+  <rect x="220" y="843" width="260" height="44" rx="6" class="node storage" />
+  <text x="350" y="861" text-anchor="middle" class="label">更新 seen_msgs_cache</text>
+  <text x="350" y="877" text-anchor="middle" class="small">🔓 恢复监控（原状态）</text>
+
+  <!-- ============ FILE BOX ============ -->
+  <rect x="520" y="540" width="220" height="76" rx="6" class="node neutral" />
+  <text x="536" y="558" class="small" font-weight="700">核心文件</text>
+  <text x="536" y="574" class="mono">smart_send.js       — 发送工具</text>
+  <text x="536" y="588" class="mono">check_new_messages.js — 消息检测</text>
+  <text x="536" y="602" class="mono">seen_msgs_cache.json — 消息缓存</text>
+
+  <rect x="520" y="630" width="220" height="76" rx="6" class="node neutral" />
+  <text x="536" y="648" class="small" font-weight="700">监控规则（已关闭）</text>
+  <text x="536" y="664" class="mono">京香 · 私聊 · 冷却30s</text>
+  <text x="536" y="678" class="mono">黄凯伦 · 私聊 · 冷却30s</text>
+  <text x="536" y="692" class="mono">院士候选群 · 群聊 · 仅含"龙虾"</text>
+
+  <rect x="520" y="720" width="220" height="60" rx="6" class="node neutral" />
+  <text x="536" y="738" class="small" font-weight="700">回复原则</text>
+  <text x="536" y="754" class="mono">正事闲聊 → AI 直接回</text>
+  <text x="536" y="768" class="mono">涉及转钱 → 幽默带过</text>
+
+  <!-- Arrow marker -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="var(--line)" />
+    </marker>
+  </defs>
+</svg>
+</main>
+</html>

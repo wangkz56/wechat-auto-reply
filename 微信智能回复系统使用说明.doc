@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:o='urn:schemas-microsoft-com:office:office' 
+      xmlns:w='urn:schemas-microsoft-com:office:word' 
+      xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset="utf-8">
+<title>微信智能回复系统 — 使用说明</title>
+<style>
+body { font-family: "Microsoft YaHei", "微软雅黑", SimSun, sans-serif; font-size: 14px; line-height: 1.6; color: #1a1a1a; max-width: 800px; margin: 0 auto; padding: 30px; }
+h1 { font-size: 22px; color: #c0392b; border-bottom: 2px solid #c0392b; padding-bottom: 8px; }
+h2 { font-size: 18px; color: #e74c3c; margin-top: 28px; border-left: 4px solid #e74c3c; padding-left: 10px; }
+h3 { font-size: 15px; color: #2c3e50; margin-top: 20px; }
+code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; font-family: Consolas, monospace; font-size: 12px; }
+pre { background: #f8f8f8; border: 1px solid #ddd; padding: 10px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+th, td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; }
+th { background: #e74c3c; color: white; }
+.note { background: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 14px; margin: 12px 0; border-radius: 3px; }
+.caution { background: #f8d7da; border-left: 4px solid #dc3545; padding: 10px 14px; margin: 12px 0; border-radius: 3px; }
+.ok { background: #d4edda; border-left: 4px solid #28a745; padding: 10px 14px; margin: 12px 0; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>🦞 微信智能回复系统 — 使用说明</h1>
+<p><strong>版本：</strong>v5（最终稳定版）<br>
+<strong>更新日期：</strong>2026-05-21<br>
+<strong>运行环境：</strong>Windows + Node.js + Edge(Chromium) 浏览器</p>
+
+<hr>
+
+<h2>一、系统概述</h2>
+<p>本系统通过 Edge 浏览器的 CDP (Chrome DevTools Protocol) 远程调试接口，控制微信网页版 (wx2.qq.com) 实现消息检测与自动回复。</p>
+
+<table>
+<tr><th width="20%">模块</th><th>功能</th></tr>
+<tr><td>消息检测</td><td>从侧边栏 Angular scope 读取 MMDigest，无需切换聊天即可获取最新消息预览</td></tr>
+<tr><td>消息发送</td><td>通过 data-username 精确选择 + Angular itemClick 导航 + 按钮/Enter 双保险发送</td></tr>
+<tr><td>自动回复（已停）</td><td>旧版轮询监控，已停止使用。改为 AI 人工思考后手动发送</td></tr>
+</table>
+
+<h2>二、前置条件</h2>
+<div class="ok">
+<strong>环境要求：</strong>
+<ul>
+<li>Node.js v18+（需要 ws 模块: <code>npm install ws</code>）</li>
+<li>Edge 浏览器（Chromium 内核）</li>
+<li>微信网页版 (wx2.qq.com) 已扫码登录</li>
+</ul>
+</div>
+
+<h3>启动 Edge 调试模式</h3>
+<pre>msedge.exe --remote-debugging-port=9222 --user-data-dir="C:\Temp\edge_debug" --no-first-run https://wx2.qq.com/?target=t</pre>
+<p>扫码登录后，CDP 端口 9222 即可用。</p>
+
+<hr>
+
+<h2>三、核心文件说明</h2>
+
+<table>
+<tr><th width="28%">文件名</th><th width="12%">类型</th><th>用途</th></tr>
+<tr>
+  <td><code>check_new_messages.js</code></td>
+  <td>📥 检测</td>
+  <td>读取三个目标的 MMDigest，对比缓存，输出新消息（含发送者+内容），自动过滤自己发的消息</td>
+</tr>
+<tr>
+  <td><code>send_to.js</code></td>
+  <td>📤 发送</td>
+  <td><strong>推荐使用。</strong>按data-username精确选择目标 → Angular itemClick导航 → 输入 → 点发送按钮+Enter双保险 → 验证MMDigest确认送达</td>
+</tr>
+<tr>
+  <td><code>smart_send.js</code></td>
+  <td>📤 发送</td>
+  <td>同上功能 + 自动暂停/恢复监控。发之前检查monitor.lock，如果在运行先停掉，发完再恢复</td>
+</tr>
+<tr>
+  <td><code>send_msg.js</code></td>
+  <td>📤 简单发送</td>
+  <td>基础版本，不暂停监控（已弃用，建议用 send_to.js）</td>
+</tr>
+<tr>
+  <td><code>monitor_v2.js</code></td>
+  <td>🤖 监控</td>
+  <td>旧版自动回复程序，已停止使用。每次回复需要AI思考后再手动发送</td>
+</tr>
+<tr>
+  <td><code>seen_msgs_cache.json</code></td>
+  <td>🗄️ 缓存</td>
+  <td>记录已看到的消息文本，用于新消息去重。发消息后自动更新</td>
+</tr>
+<tr>
+  <td><code>wechat_workflow.html</code></td>
+  <td>📊 流程图</td>
+  <td>系统架构和操作流程图，浏览器打开即可查看</td>
+</tr>
+</table>
+
+<h2>四、操作流程</h2>
+
+<h3>流程概述</h3>
+<pre>
+1. 检查消息 → node check_new_messages.js
+2. 看到消息 → AI思考消息内容
+3. 发送回复 → node send_to.js "目标" "回复内容"
+</pre>
+
+<h3>详细步骤</h3>
+
+<p><strong>步骤1：检测新消息</strong></p>
+<pre>cd C:\Users\27104\.openclaw\workspace
+node check_new_messages.js</pre>
+<p>输出示例：</p>
+<pre>📱 新消息检查结果
+
+💬 [京香] 京香
+    > 在干嘛嘞京香
+
+👥 [院士候选群] 李冠颉（北方工业）
+    > 龙虾，讲个笑话
+
+📋 各目标最新:
+  [京香] 在干嘛嘞京香
+  [黄凯伦] 不好用
+  [院士候选群] 李冠颉（北方工业）:龙虾，讲个笑话</pre>
+
+<div class="note">
+<strong>注意：</strong>群聊消息会显示发送者（如"李冠颉（北方工业）"）。含 🦞 标志的消息会自动跳过（自己发的）。
+</div>
+
+<p><strong>步骤2：发送回复</strong></p>
+<pre>node send_to.js "院士候选群" "讲个笑话：从前有只鸭子..."</pre>
+<p>输出示例：</p>
+<pre>[1] Search
+  > 1
+[2] Find contact
+  > found:@@e492f067450eb
+[3] Click by data-username
+  > clicked
+[4] Title check
+  > 院士候选群
+[5] Type
+  > typed
+[6] Send (btn+enter)
+  > btn
+  > enter
+[7] Verify
+  > {"digest":"讲个笑话：从前有只鸭子...","name":"院士候选群"}
+DONE</pre>
+
+<div class="ok">
+<strong>验证成功标志：</strong>最后一步 Verify 显示 digest 变为你发的消息内容，说明发送成功！
+</div>
+
+<h2>五、回复规则</h2>
+
+<table>
+<tr><th>谁发的</th><th>条件</th><th>行动</th></tr>
+<tr><td rowspan="2">👑 老板</td><td>@我/叫我/提到龙虾</td><td>✅ 回复</td></tr>
+<tr><td>没叫我</td><td>❌ 不理</td></tr>
+<tr><td>🧑 其他人</td><td>正事、闲聊</td><td>✅ 思考后回复</td></tr>
+<tr><td>🧑 其他人</td><td>涉及转钱</td><td>✅ 幽默带过，不操作</td></tr>
+</table>
+
+<h2>六、常见问题</h2>
+
+<h3>Q: 发消息时提示 "no page"？</h3>
+<p>Edge 浏览器未打开或调试端口不对。确保以 <code>--remote-debugging-port=9222</code> 启动 Edge 并登录微信网页版。</p>
+
+<h3>Q: 消息发送后对方没收到？</h3>
+<p>检查最后一步 Verify 的 digest 是否为你的消息内容。如果还是旧消息，可能是导航到错误的聊天了，重试一次。</p>
+
+<h3>Q: 检测不到新消息？</h3>
+<p>MMDigest 更新可能有延迟。可以用 <code>node diag.js</code> 查看当前聊天窗口的实际消息。</p>
+
+<h3>Q: 监控自动回复怎么关？</h3>
+<p><code>monitor_v2.js</code> 已停用。如果有锁文件残留，手动删除 <code>monitor.lock</code> 文件即可。</p>
+
+<h2>七、架构示意图</h2>
+<p>双击打开 <code>wechat_workflow.html</code> 查看完整流程图。</p>
+
+<hr>
+
+<div class="caution">
+<strong>⚠️ 安全警告：</strong>
+<ul>
+<li>不要执行关机/重启命令</li>
+<li>涉及转账、金钱的消息只幽默带过，不实际操作</li>
+<li>CDP 调试端口 (9222) 不要暴露到公网</li>
+<li>所有消息发送前请经过AI思考，不要机械回复</li>
+</ul>
+</div>
+
+<p style="text-align:center; color:#999; margin-top:40px;">— 微信智能回复系统 v5 · 麻辣龙虾 🦞 —</p>
+
+</body>
+</html>
